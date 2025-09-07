@@ -1,0 +1,364 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>영어2 - 본문 Story(2)</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+        /* Custom scrollbar for better aesthetics */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f1f1;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #888;
+            border-radius: 10px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #555;
+        }
+        .quiz-option.selected {
+            background-color: #3b82f6; /* bg-blue-500 */
+            color: white;
+            border-color: #2563eb; /* border-blue-600 */
+        }
+    </style>
+</head>
+<body class="bg-gray-100 text-gray-800 flex items-center justify-center min-h-screen p-4">
+
+    <div id="quiz-container" class="w-full max-w-3xl bg-white rounded-2xl shadow-2xl p-6 md-p-10 transition-all duration-500">
+        <div id="quiz-header" class="mb-6">
+            <h1 class="text-3xl md:text-4xl font-bold text-center text-gray-800 mb-2">영어2 - 본문 Story(2)</h1>
+            <div class="bg-gradient-to-r from-blue-50 to-indigo-50 border-l-4 border-blue-500 p-4 mb-4 rounded-r-lg">
+                <p class="text-center text-blue-700 font-semibold text-lg">🎓 호남고 친구들, 오늘도 화이팅! 🎓</p>
+                <p class="text-center text-blue-600 text-sm mt-1">배운 내용을 잘 이해했는지 확인해보자! 천천히 읽고 차근차근 / 잘 모를 때는 힌트를 보고 풀어보세요 ✨</p>
+            </div>
+            <p class="text-center text-gray-500">Please read the passage carefully and answer the questions.</p>
+            <div class="w-full bg-gray-200 rounded-full h-2.5 mt-4">
+                <div id="progress-bar" class="bg-blue-600 h-2.5 rounded-full" style="width: 0%"></div>
+            </div>
+        </div>
+
+        <div id="quiz-body">
+            <!-- Quiz questions will be dynamically inserted here. -->
+        </div>
+
+        <div id="quiz-footer" class="mt-8 flex justify-between items-center">
+            <span id="question-counter" class="text-lg font-semibold text-gray-600"></span>
+            <button id="next-btn" class="bg-blue-600 hover:bg-blue-700 text-white font-bold py-2 px-6 rounded-lg transition-transform transform hover:scale-105 disabled:bg-gray-400 disabled:cursor-not-allowed">Next</button>
+            <button id="submit-btn" class="bg-green-600 hover:bg-green-700 text-white font-bold py-2 px-6 rounded-lg transition-transform transform hover:scale-105 hidden">Check Results</button>
+        </div>
+
+        <div id="result-container" class="hidden text-center">
+            <h2 class="text-2xl md:text-3xl font-bold mb-2">Quiz Results</h2>
+            <p class="text-2xl font-bold text-blue-600 mb-4"><span id="final-score"></span> / 100</p>
+            <p class="text-lg mb-6">You answered <span id="score" class="font-bold"></span> out of <span id="total-questions"></span> questions correctly!</p>
+            
+            <div class="mt-6 text-left max-h-96 overflow-y-auto">
+                <table class="w-full text-sm text-left text-gray-500">
+                    <thead class="text-xs text-gray-700 uppercase bg-gray-100 sticky top-0">
+                        <tr>
+                            <th scope="col" class="px-4 py-3">No.</th>
+                            <th scope="col" class="px-4 py-3">Result</th>
+                            <th scope="col" class="px-4 py-3">Your Answer</th>
+                            <th scope="col" class="px-4 py-3">Correct Answer</th>
+                        </tr>
+                    </thead>
+                    <tbody id="results-table-body">
+                        <!-- Result rows will be dynamically inserted here. -->
+                    </tbody>
+                </table>
+            </div>
+
+            <button id="retry-btn" class="mt-8 bg-gray-700 hover:bg-gray-800 text-white font-bold py-3 px-8 rounded-lg transition-transform transform hover:scale-105">Try Again</button>
+        </div>
+    </div>
+
+    <script>
+        // --- Quiz Data with Hints ---
+        const quizData = [
+            {
+                type: 'mcq',
+                question: 'What is the most appropriate inference about the writer\'s personality?',
+                options: [
+                    'Hesitant and has trouble finding direction.',
+                    'Plans ahead for the future and prepares systematically.',
+                    'Is content to let life go with the flow.',
+                    'Believes goals should be flexible and not necessarily written down.',
+                    'Is already an expert in the field of genetic engineering.'
+                ],
+                answer: '2. Plans ahead for the future and prepares systematically.',
+                hint: 'Hint: "I was sure that if I planned for my future, I could have a life of excitement, fun, and knowledge."'
+            },
+            {
+                type: 'mcq',
+                question: 'What was NOT mentioned by the writer as necessary for achieving goals?',
+                options: [
+                    'Writing down specific goals.',
+                    'Leaving one\'s comfort zone.',
+                    'Finding a mentor in the desired field.',
+                    'Setting small, successive objectives leading to the ultimate goal.',
+                    'Contributing to the treatment of rare diseases.'
+                ],
+                answer: '3. Finding a mentor in the desired field.',
+                hint: 'Hint: Review the text for actions the writer plans to take. The text mentions writing goals down, leaving the comfort zone, and setting successive objectives.'
+            },
+            {
+                type: 'saq',
+                question: 'How old was John Goddard when he first wrote his "Life List"?',
+                answer: ['15'],
+                hint: 'Hint: "When he was just 15 years old, Goddard realized the importance of setting concrete life goals."'
+            },
+            {
+                type: 'saq',
+                question: 'Out of 127 goals, how many did John Goddard accomplish in his lifetime?',
+                answer: ['109'],
+                hint: 'Hint: "So he wrote down 127 specific aims and, during his life, accomplished 109 of them."'
+            },
+            {
+                type: 'saq',
+                question: 'What did the adults John Goddard knew complain about not having done when they were younger?',
+                answer: ['accomplished', 'things'],
+                hint: 'Hint: "...all the adults he knew seemed to complain that they hadn’t accomplished things when they were younger."'
+            },
+            {
+                type: 'saq',
+                question: 'What is the writer\'s most important and long-term career goal mentioned in the text?',
+                answer: ['genetic engineer'],
+                hint: 'Hint: "First of all, I want to become a genetic engineer..."'
+            },
+            {
+                type: 'saq',
+                question: 'What is the writer\'s motivation for wanting to become a genetic engineer?',
+                answer: ['treat', 'rare diseases'],
+                hint: 'Hint: "...and develop tools and methods that might be used to treat rare diseases."'
+            },
+            {
+                type: 'saq',
+                question: 'After setting the main goal, what did the writer consider the most practical next step?',
+                answer: ['successive objectives'],
+                hint: 'Hint: "The most practical thing would be to think about successive objectives leading to the ultimate goal."'
+            },
+            {
+                type: 'saq',
+                question: 'What are the two specific examples of "successive objectives" mentioned by the writer?',
+                answer: ['study biology', 'work-study program'],
+                hint: 'Hint: "For example, I could study biology in university and then, during the summers, I could do a work-study program at a genetic research lab."'
+            },
+            {
+                type: 'saq',
+                question: 'What does the writer think is necessary to dare to do the things on their list?',
+                answer: ['leave', 'comfort zone'],
+                hint: 'Hint: "...this will certainly require me to leave my comfort zone."'
+            }
+        ];
+
+        // --- DOM Elements ---
+        const quizContainer = document.getElementById('quiz-container');
+        const quizBody = document.getElementById('quiz-body');
+        const nextBtn = document.getElementById('next-btn');
+        const submitBtn = document.getElementById('submit-btn');
+        const resultContainer = document.getElementById('result-container');
+        const scoreEl = document.getElementById('score');
+        const finalScoreEl = document.getElementById('final-score');
+        const totalQuestionsEl = document.getElementById('total-questions');
+        const retryBtn = document.getElementById('retry-btn');
+        const progressBar = document.getElementById('progress-bar');
+        const questionCounter = document.getElementById('question-counter');
+        const resultsTableBody = document.getElementById('results-table-body');
+
+        let currentQuestionIndex = 0;
+        let userAnswers = new Array(quizData.length).fill(null);
+
+        function startQuiz() {
+            currentQuestionIndex = 0;
+            userAnswers.fill(null);
+            resultContainer.classList.add('hidden');
+            document.getElementById('quiz-header').classList.remove('hidden');
+            document.getElementById('quiz-footer').classList.remove('hidden');
+            quizBody.classList.remove('hidden');
+            submitBtn.classList.add('hidden');
+            nextBtn.classList.remove('hidden');
+            nextBtn.disabled = true;
+            showQuestion();
+        }
+
+        function showQuestion() {
+            const currentQuestion = quizData[currentQuestionIndex];
+            quizBody.innerHTML = '';
+            
+            const questionElement = document.createElement('div');
+            questionElement.className = 'mb-6 animate-fade-in';
+            
+            let contentHTML = `<h2 class="text-xl md:text-2xl font-semibold mb-6">${currentQuestionIndex + 1}. ${currentQuestion.question}</h2>`;
+
+            // Add options for MCQ or textarea for SAQ
+            if (currentQuestion.type === 'mcq') {
+                contentHTML += `<div class="space-y-3">`;
+                currentQuestion.options.forEach((option, index) => {
+                    contentHTML += `
+                        <div class="quiz-option border-2 border-gray-300 rounded-lg p-4 cursor-pointer hover:bg-gray-100 transition-colors duration-200">
+                            ${index + 1}. ${option}
+                        </div>
+                    `;
+                });
+                contentHTML += `</div>`;
+            } else if (currentQuestion.type === 'saq') {
+                contentHTML += `
+                    <textarea id="saq-answer" class="w-full p-3 border-2 border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition" rows="4" placeholder="Enter your answer..."></textarea>
+                `;
+            }
+            
+            // Add hint section
+            if (currentQuestion.hint) {
+                contentHTML += `
+                    <div class="mt-6">
+                        <button class="hint-btn text-sm text-blue-600 hover:underline focus:outline-none">Show Hint</button>
+                        <p class="hint-text hidden mt-2 p-3 bg-yellow-100 border-l-4 border-yellow-400 text-yellow-800 rounded-r-lg">${currentQuestion.hint}</p>
+                    </div>
+                `;
+            }
+
+            questionElement.innerHTML = contentHTML;
+            quizBody.appendChild(questionElement);
+
+            // Add event listeners
+            if (currentQuestion.type === 'mcq') {
+                const options = quizBody.querySelectorAll('.quiz-option');
+                options.forEach(option => {
+                    option.addEventListener('click', () => selectMCQOption(option));
+                });
+            } else if (currentQuestion.type === 'saq') {
+                const textarea = document.getElementById('saq-answer');
+                textarea.addEventListener('input', () => {
+                    nextBtn.disabled = textarea.value.trim() === '';
+                });
+            }
+            
+            const hintBtn = questionElement.querySelector('.hint-btn');
+            const hintText = questionElement.querySelector('.hint-text');
+            if (hintBtn && hintText) {
+                hintBtn.addEventListener('click', () => {
+                    hintText.classList.toggle('hidden');
+                    hintBtn.textContent = hintText.classList.contains('hidden') ? 'Show Hint' : 'Hide Hint';
+                });
+            }
+            
+            updateProgress();
+        }
+        
+        function selectMCQOption(selectedOption) {
+            const options = quizBody.querySelectorAll('.quiz-option');
+            options.forEach(option => option.classList.remove('selected'));
+            selectedOption.classList.add('selected');
+            nextBtn.disabled = false;
+        }
+
+        function updateProgress() {
+            const progressPercentage = ((currentQuestionIndex) / quizData.length) * 100;
+            progressBar.style.width = `${progressPercentage}%`;
+            questionCounter.textContent = `Question ${currentQuestionIndex + 1} / ${quizData.length}`;
+        }
+
+        nextBtn.addEventListener('click', () => {
+            const currentQuestion = quizData[currentQuestionIndex];
+            if (currentQuestion.type === 'mcq') {
+                const selectedOption = quizBody.querySelector('.quiz-option.selected');
+                userAnswers[currentQuestionIndex] = selectedOption ? selectedOption.textContent.trim() : null;
+            } else if (currentQuestion.type === 'saq') {
+                userAnswers[currentQuestionIndex] = document.getElementById('saq-answer').value.trim();
+            }
+
+            currentQuestionIndex++;
+            if (currentQuestionIndex < quizData.length) {
+                showQuestion();
+                nextBtn.disabled = true;
+            } else {
+                nextBtn.classList.add('hidden');
+                submitBtn.classList.remove('hidden');
+            }
+            updateProgress();
+        });
+
+        submitBtn.addEventListener('click', () => {
+            const currentQuestion = quizData[currentQuestionIndex - 1];
+             if (currentQuestion.type === 'mcq') {
+                const selectedOption = quizBody.querySelector('.quiz-option.selected');
+                userAnswers[currentQuestionIndex-1] = selectedOption ? selectedOption.textContent.trim() : null;
+            } else if (currentQuestion.type === 'saq') {
+                userAnswers[currentQuestionIndex-1] = document.getElementById('saq-answer').value.trim();
+            }
+            
+            progressBar.style.width = '100%';
+            calculateAndShowResults();
+        });
+        
+        function checkSAQAnswer(userAnswer, correctAnswers) {
+            if (!userAnswer) return false;
+            const userAnswerLower = userAnswer.toLowerCase();
+            return correctAnswers.every(keyword => userAnswerLower.includes(keyword.toLowerCase()));
+        }
+
+        function calculateAndShowResults() {
+            let score = 0;
+            resultsTableBody.innerHTML = '';
+
+            quizData.forEach((question, index) => {
+                const userAnswer = userAnswers[index];
+                let isCorrect = false;
+
+                if (question.type === 'mcq') {
+                    if (userAnswer === question.answer) {
+                        isCorrect = true;
+                    }
+                } else if (question.type === 'saq') {
+                    if (checkSAQAnswer(userAnswer, question.answer)) {
+                        isCorrect = true;
+                    }
+                }
+                
+                if (isCorrect) {
+                    score++;
+                }
+                
+                let correctAnswerText = '';
+                if (question.type === 'mcq') {
+                    correctAnswerText = question.answer;
+                } else {
+                    correctAnswerText = question.answer.join(', ');
+                }
+
+                const resultRow = document.createElement('tr');
+                resultRow.className = 'bg-white border-b';
+                resultRow.innerHTML = `
+                    <td class="px-4 py-3 font-medium text-gray-900">${index + 1}</td>
+                    <td class="px-4 py-3 text-lg font-bold ${isCorrect ? 'text-green-500' : 'text-red-500'}">${isCorrect ? 'O' : 'X'}</td>
+                    <td class="px-4 py-3">${userAnswer || 'Not answered'}</td>
+                    <td class="px-4 py-3">${correctAnswerText}</td>
+                `;
+                resultsTableBody.appendChild(resultRow);
+            });
+
+            const finalScore = (score / quizData.length) * 100;
+            scoreEl.textContent = score;
+            finalScoreEl.textContent = finalScore.toFixed(0);
+            totalQuestionsEl.textContent = quizData.length;
+
+            document.getElementById('quiz-header').classList.add('hidden');
+            quizBody.classList.add('hidden');
+            document.getElementById('quiz-footer').classList.add('hidden');
+            resultContainer.classList.remove('hidden');
+        }
+
+        retryBtn.addEventListener('click', startQuiz);
+        startQuiz();
+    </script>
+</body>
+</html>
